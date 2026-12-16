@@ -15,6 +15,10 @@ import { render } from './views/layout';
 
 const app = new Hono<AppEnv>();
 
+// Statiska filer serveras normalt av Cloudflare innan Workern körs. Anrop som kommer via
+// Pages-porten (service binding, new.sgtk.se) kan hamna här, så hämta dem från assets-bindningen.
+app.get('/assets/*', (c) => c.env.ASSETS.fetch(c.req.raw));
+
 // Säkerhetshuvuden på alla svar.
 app.use('*', async (c, next) => {
   await next();

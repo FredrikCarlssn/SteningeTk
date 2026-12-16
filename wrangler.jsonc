@@ -12,8 +12,8 @@
     {
       "binding": "DB",
       "database_name": "sgtk",
-      // Byt till id:t som `npx wrangler d1 create sgtk` skriver ut.
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      // Skapad med `wrangler d1 create sgtk --jurisdiction eu` (data stannar inom EU).
+      "database_id": "d22c7081-22c1-4a9b-8d40-b71b8ccb3a22",
       "migrations_dir": "migrations"
     }
   ],
@@ -22,7 +22,8 @@
     "crons": ["*/10 * * * *"]
   },
   "vars": {
-    "SITE_URL": "https://sgtk.se",
+    // Adressen i mejllänkar: new.sgtk.se under migreringen, "https://sgtk.se" efter bytet (README, steg 5).
+    "SITE_URL": "https://new.sgtk.se",
     "EMAIL_FROM": "Stensjö-Glassvik TK <bokning@sgtk.se>"
   },
   "observability": {

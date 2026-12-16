@@ -80,7 +80,8 @@ Resend är på plats (steg 4).
 1. Skapa ett Stripe-konto för föreningen (org.nr 802524-6987) och aktivera det med föreningens bankkonto hos SEB.
 2. **Developers → API keys:** kopiera den hemliga nyckeln och kör `npx wrangler secret put STRIPE_SECRET_KEY`.
 3. **Developers → Webhooks → Add endpoint:**
-   - URL: `https://sgtk.se/stripe/webhook`
+   - URL: `https://new.sgtk.se/stripe/webhook` under migreringen. Byt till `https://sgtk.se/stripe/webhook`
+     när sgtk.se pekar hit (steg 5).
    - Händelser: `checkout.session.completed`, `checkout.session.async_payment_succeeded`,
      `checkout.session.async_payment_failed` och `checkout.session.expired`.
    - Kopiera *signing secret* och kör `npx wrangler secret put STRIPE_WEBHOOK_SECRET`.
@@ -103,26 +104,49 @@ testkort `4242 4242 4242 4242`.
    - publicera appen. Med de här scopen krävs ingen granskning.
 3. **Credentials → Create credentials → OAuth client ID → Web application.** Lägg till redirect-URI:er:
    - `https://sgtk.se/auth/google/callback`
-   - `https://sgtk.<ditt-konto>.workers.dev/auth/google/callback`, om du testar där först
+   - `https://new.sgtk.se/auth/google/callback`, under migreringen
    - `http://localhost:8787/auth/google/callback`, för lokalt
 4. Kör `npx wrangler secret put GOOGLE_CLIENT_ID` och `npx wrangler secret put GOOGLE_CLIENT_SECRET`.
 
 ### 4. E-post (Resend)
 
 1. Skapa ett konto på [resend.com](https://resend.com) och lägg till domänen `sgtk.se`.
-2. Lägg in DNS-posterna som Resend visar (SPF/DKIM) hos Cloudflare (steg 5).
+2. Lägg in DNS-posterna som Resend visar (SPF/DKIM) där DNS:en ligger: hos Strato under migreringen,
+   hos Cloudflare efter bytet (steg 5).
 3. Skapa en API-nyckel och kör `npx wrangler secret put RESEND_API_KEY`.
 
 Avsändaren ställs in med `EMAIL_FROM` i `wrangler.jsonc` (`bokning@sgtk.se`). Svar på mejlen går till
 klubbens adress från inställningarna.
 
-### 5. Domänen sgtk.se
+### 5. Domänen
 
-1. Lägg till sgtk.se i Cloudflare (Add a domain) och byt namnservrar hos domänregistratorn till de som
-   Cloudflare anger. Kontrollera först att befintliga DNS-poster följer med, särskilt e-post (MX).
+**Under migreringen: new.sgtk.se.** DNS ligger kvar hos Strato. Följande påverkas inte:
+WordPress-sajten på sgtk.se, www.sgtk.se (som pekar på Firebase-appen `steninge-tk.web.app`) och mejlen.
+
+- En Worker kan bara ha en egen domän när domänens DNS ligger hos Cloudflare. Klassiska Cloudflare Pages
+  tar däremot emot en subdomän via en vanlig CNAME.
+- Därför finns en liten Pages-port i `gateway/` (Pages-projektet `sgtk-gateway`). Den skickar all trafik
+  internt vidare till Workern via en service binding.
+- Uppsättning (redan gjord):
+  1. Pages-projektet skapades med `npx wrangler pages project create sgtk-gateway --production-branch main --force`.
+     Utan `--force` försöker Wrangler skapa en Worker i stället, och en Worker kan inte ta emot domänen.
+  2. `new.sgtk.se` lades till som custom domain i projektet (Workers & Pages → sgtk-gateway → Custom domains).
+     Gör det före CNAME-posten, annars svarar adressen med fel 522.
+  3. Hos Strato pekar en CNAME-post för `new` på `sgtk-gateway.pages.dev`.
+  4. `SITE_URL` i `wrangler.jsonc` är `https://new.sgtk.se`.
+- Ändrar du porten kör du `npm run deploy:gateway`. Ändringar i själva tjänsten driftsätts som vanligt
+  med `npm run deploy`.
+
+**Vid bytet till sgtk.se:**
+
+1. Lägg till sgtk.se i Cloudflare (Add a domain) och byt namnservrar hos Strato till dem Cloudflare anger.
+   Kontrollera först att alla befintliga DNS-poster följer med, särskilt e-posten (MX `smtp.rzone.de`).
 2. Gå till **Workers & Pages → sgtk → Settings → Domains & Routes → Add → Custom domain** och lägg till
-   `sgtk.se` och `www.sgtk.se`.
-3. Nu ersätter bokningstjänsten WordPress-sajten. Spara sådant du vill ha kvar från WordPress innan bytet.
+   `sgtk.se` och `www.sgtk.se`. Ta bort de gamla A-, AAAA- och CNAME-posterna för dem först.
+3. Sätt `SITE_URL` till `https://sgtk.se`, kör `npm run deploy` och lägg till de nya adresserna i Google
+   och Stripe (webhook).
+4. Nu ersätter bokningstjänsten WordPress-sajten. Spara sådant du vill ha kvar från WordPress innan bytet.
+   Pages-porten och new.sgtk.se kan tas bort efteråt.
 
 ### 6. Flytta medlemmarna från CogWork
 
@@ -166,6 +190,7 @@ src/index.tsx         app, säkerhetshuvuden, CSRF, cron
 src/routes/           sidor: public, auth, account, payments, api, admin*
 src/lib/              logik: pricing, bookings, payments, members, csv, time, settings, auth
 src/views/            layout och komponenter (Hono JSX)
+gateway/              Pages-port för new.sgtk.se (DNS hos Strato), skickar vidare till Workern
 public/assets/        CSS, bokningskalendern (book.js), bilder
 migrations/           databasschema (D1)
 test/                 enhetstester (vitest)

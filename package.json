@@ -8,6 +8,7 @@
     "db:local": "wrangler d1 migrations apply sgtk --local",
     "db:remote": "wrangler d1 migrations apply sgtk --remote",
     "deploy": "wrangler deploy",
+    "deploy:gateway": "wrangler pages deploy --cwd gateway --branch main",
     "test": "vitest run",
     "typecheck": "tsc --noEmit"
   },
