@@ -1,0 +1,26 @@
+{
+  "name": "sgtk-booking",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "db:local": "wrangler d1 migrations apply sgtk --local",
+    "db:remote": "wrangler d1 migrations apply sgtk --remote",
+    "deploy": "wrangler deploy",
+    "deploy:gateway": "wrangler pages deploy --cwd gateway --branch main",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "arctic": "^3.7.0",
+    "hono": "^5.0.3",
+    "stripe": "^23.3.0"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261214.1",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.174.0"
+  }
+}

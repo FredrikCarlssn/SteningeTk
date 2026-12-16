@@ -1,0 +1,11 @@
+{
+  // Pages-port för new.sgtk.se medan DNS ligger kvar hos Strato.
+  // Workers kan bara ha egna domäner när DNS ligger hos Cloudflare, men Pages tar emot
+  // en subdomän via en vanlig CNAME hos Strato: new.sgtk.se → sgtk-gateway.pages.dev.
+  // All trafik skickas internt vidare till Workern "sgtk" via en service binding.
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  "name": "sgtk-gateway",
+  "pages_build_output_dir": "./public",
+  "compatibility_date": "2026-12-01",
+  "services": [{ "binding": "APP", "service": "sgtk" }]
+}
