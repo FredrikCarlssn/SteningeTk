@@ -1,0 +1,31 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "sgtk",
+  "main": "src/index.tsx",
+  "compatibility_date": "2026-12-01",
+  // Statiska filer (logga, bilder, CSS, JS) serveras direkt från ./public.
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "sgtk",
+      // Byt till id:t som `npx wrangler d1 create sgtk` skriver ut.
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "migrations"
+    }
+  ],
+  // Släpper ofullbordade bokningar (reserverade tider utan betalning).
+  "triggers": {
+    "crons": ["*/10 * * * *"]
+  },
+  "vars": {
+    "SITE_URL": "https://sgtk.se",
+    "EMAIL_FROM": "Stensjö-Glassvik TK <bokning@sgtk.se>"
+  },
+  "observability": {
+    "enabled": true
+  }
+}

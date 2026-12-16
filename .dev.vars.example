@@ -1,0 +1,21 @@
+# Kopiera till .dev.vars för lokal utveckling. I produktion sätts dessa med
+#   npx wrangler secret put NAMN
+
+# Kommaseparerad lista med superadmins (kan lägga till/ta bort andra admins).
+SUPERADMIN_EMAILS=din.epost@gmail.com
+
+# Google-inloggning (Google Cloud Console → APIs & Services → Credentials → OAuth client ID, typ "Web application").
+# Redirect URI: https://sgtk.se/auth/google/callback  (och http://localhost:8787/auth/google/callback för lokalt)
+GOOGLE_CLIENT_ID=
+GOOGLE_CLIENT_SECRET=
+
+# Stripe (kort + Swish när Stripe har aktiverat det på kontot).
+STRIPE_SECRET_KEY=
+STRIPE_WEBHOOK_SECRET=
+
+# Resend för mejl (inloggningslänkar och bekräftelser).
+RESEND_API_KEY=
+
+# ENDAST lokalt: testbetalningar utan Stripe och inloggningslänkar visas på skärmen.
+# Fungerar bara på localhost, även om variabeln skulle råka sättas i produktion.
+DEV_MODE=true

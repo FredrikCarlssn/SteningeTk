@@ -1,3 +1,7 @@
-/server/.env
-/server/node_modules
-.env
+node_modules/
+.wrangler/
+.dev.vars
+.dev.vars.*
+!.dev.vars.example
+dist/
+*.log
